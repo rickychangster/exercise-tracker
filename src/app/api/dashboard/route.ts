@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { deriveState } from "@/lib/cadence";
-import { buildSummary, lastEntryFor } from "@/lib/summary";
+import { buildSummary, categoryUsage, lastEntryFor } from "@/lib/summary";
 import { appTimezone, getConfig, getLogs, getMeta } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -51,10 +51,15 @@ async function buildDashboard() {
     });
 
   const summary = buildSummary(logs, now, tz, 7);
+  const categoryOf = new Map(
+    config.filter((c) => c.category).map((c) => [c.name, c.category as string]),
+  );
+  const categoryCounts = categoryUsage(logs, categoryOf, now, tz, 30);
 
   return NextResponse.json({
     states,
     summary,
+    categoryCounts,
     timezone: tz,
     displayName: meta.displayName ?? null,
   });

@@ -21,6 +21,26 @@ export function lastEntryFor(logs: LogEntry[], exercise: string): LogEntry | nul
   return best;
 }
 
+/** Log counts per category over the trailing `windowDays` (calendar days). */
+export function categoryUsage(
+  logs: LogEntry[],
+  categoryOf: Map<string, string>,
+  now: Date,
+  timeZone: string,
+  windowDays = 30,
+): Record<string, number> {
+  const todayKey = localDateKey(now, timeZone);
+  const counts: Record<string, number> = {};
+  for (const l of logs) {
+    const cat = categoryOf.get(l.exercise);
+    if (!cat || !l.timestamp) continue;
+    const d = dayDiff(localDateKey(l.timestamp, timeZone), todayKey);
+    if (d < 0 || d >= windowDays) continue;
+    counts[cat] = (counts[cat] ?? 0) + 1;
+  }
+  return counts;
+}
+
 export interface ProgressItem {
   exercise: string;
   kind: "weight" | "reps" | "sets";

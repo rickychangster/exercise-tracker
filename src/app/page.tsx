@@ -87,6 +87,7 @@ export default function Home() {
   const [states, setStates] = useState<ExerciseState[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [displayName, setDisplayName] = useState<string | null>(null);
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<string>("All");
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -102,6 +103,7 @@ export default function Home() {
     setStates(data.states ?? []);
     setSummary(data.summary ?? null);
     setDisplayName(data.displayName ?? null);
+    setCategoryCounts(data.categoryCounts ?? {});
     setLoading(false);
   }, []);
 
@@ -244,15 +246,15 @@ export default function Home() {
     day: "numeric",
   });
 
-  // Category chips: All + the categories actually present, in a stable order.
+  // Category chips: All + present categories, most-logged (last 30 days) first.
   const presentCats = Array.from(
     new Set(states.map((s) => s.config.category).filter(Boolean) as string[]),
   );
-  const catOrder = ["upper", "lower", "impact", "carry", "bone", "core", "cardio", "pt"];
   const categories = [
     "All",
-    ...catOrder.filter((c) => presentCats.includes(c)),
-    ...presentCats.filter((c) => !catOrder.includes(c)).sort(),
+    ...presentCats.sort(
+      (a, b) => (categoryCounts[b] ?? 0) - (categoryCounts[a] ?? 0) || a.localeCompare(b),
+    ),
   ];
 
   const visible = states.filter(

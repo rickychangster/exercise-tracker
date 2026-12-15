@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSummary, lastEntryFor, parseNum } from "./summary";
+import { buildSummary, categoryUsage, lastEntryFor, parseNum } from "./summary";
 import type { LogEntry } from "./types";
 
 const TZ = "America/Los_Angeles";
@@ -32,6 +32,19 @@ describe("lastEntryFor", () => {
     const logs = [entry("Squat", 3), entry("Squat", 1), entry("Row", 0)];
     expect(lastEntryFor(logs, "Squat")?.id).toBe("Squat-1");
     expect(lastEntryFor(logs, "Nope")).toBeNull();
+  });
+});
+
+describe("categoryUsage", () => {
+  it("counts logs per category inside the window only", () => {
+    const cats = new Map([["Clamshell", "pt"], ["Plank", "core"], ["Run", "cardio"]]);
+    const logs = [
+      entry("Clamshell", 0), entry("Clamshell", 3), entry("Clamshell", 10),
+      entry("Plank", 1),
+      entry("Run", 40), // outside 30 days
+      entry("Unknown", 0), // no category
+    ];
+    expect(categoryUsage(logs, cats, NOW, TZ, 30)).toEqual({ pt: 3, core: 1 });
   });
 });
 
