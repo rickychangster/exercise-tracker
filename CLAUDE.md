@@ -51,8 +51,11 @@ client-generated `id` (uuid).
 ```bash
 npm run dev      # demo data unless a backend is configured
 npm test         # vitest — cadence + summary
-npm run build    # also type-checks
+npm run lint     # ESLint CLI (eslint.config.mjs: next/core-web-vitals + next/typescript)
+npm run build    # also type-checks and lints — a lint error fails the Vercel deploy
 ```
+Lint uses the ESLint CLI, not `next lint` (deprecated in Next 15.5, removed in
+16). `apps-script/` is plain Apps Script and is excluded from linting.
 Commit trailer: `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
 Vercel auto-deploys on push to `main`; **env-var changes need a redeploy**.
 
