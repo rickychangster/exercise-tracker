@@ -56,7 +56,7 @@ npm run build    # also type-checks and lints — a lint error fails the Vercel 
 ```
 Lint uses the ESLint CLI, not `next lint` (deprecated in Next 15.5, removed in
 16). `apps-script/` is plain Apps Script and is excluded from linting.
-Commit trailer: `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
+Commit trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 Vercel auto-deploys on push to `main`; **env-var changes need a redeploy**.
 
 ## Gotchas (hard-won — don't relearn these)
